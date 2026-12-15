@@ -1,0 +1,27 @@
+{
+  "name": "co-vua-online",
+  "version": "1.0.0",
+  "description": "Website cờ vua responsive tiếng Việt hỗ trợ chơi với Stockfish và chơi online qua WebSocket",
+  "main": "server/index.js",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "chess",
+    "stockfish",
+    "websocket",
+    "vietnamese"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "chess.js": "^1.4.0",
+    "express": "^5.3.0",
+    "stockfish": "^19.0.2",
+    "ws": "^8.23.2"
+  }
+}

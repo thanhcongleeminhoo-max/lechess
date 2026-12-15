@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>lechess — Cờ Vua Trực Tuyến &amp; Stockfish</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="brand-icon" aria-hidden="true">♞</span>
+      <div>
+        <div class="brand-title">lechess</div>
+        <div class="brand-sub">Luật chuẩn FIDE · Phân tích Stockfish 19</div>
+      </div>
+    </div>
+
+    <nav class="mode-switcher" aria-label="Chế độ chơi">
+      <button id="btn-mode-ai" class="mode-btn active" type="button">Chơi với Máy</button>
+      <button id="btn-mode-online" class="mode-btn" type="button">Chơi Online</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button id="btn-edit-guest" class="guest-pill" type="button" title="Đổi tên khách">
+        <span class="guest-dot"></span>
+        <span>Khách: <strong id="header-guest-name">Khách</strong></span>
+        <span class="edit-icon" aria-hidden="true">✎</span>
+      </button>
+      <button id="btn-theme-toggle" class="icon-btn" type="button" title="Đổi màu bàn cờ">🎨</button>
+      <button id="btn-sound-toggle" class="icon-btn" type="button" title="Bật/Tắt âm thanh">🔊</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Board Column -->
+    <section class="board-column" aria-label="Bàn cờ vua">
+      <div class="board-stage">
+        <!-- Evaluation Bar -->
+        <div class="eval-bar-wrap" title="Thanh đánh giá thế cờ từ Stockfish">
+          <div id="eval-bar" class="eval-bar">
+            <div id="eval-fill-black" class="eval-fill-black" style="height: 50%"></div>
+            <span id="eval-score-label" class="eval-score-label">0.0</span>
+          </div>
+        </div>
+
+        <div class="board-stack">
+          <!-- Top Player Bar -->
+          <div id="player-top" class="player-bar">
+            <div class="player-info">
+              <div id="top-avatar" class="player-avatar black-avatar">♚</div>
+              <div class="player-meta">
+                <div class="player-name-row">
+                  <span id="top-name" class="player-name">Stockfish</span>
+                  <span id="top-tag" class="player-tag">Máy</span>
+                </div>
+                <div id="top-captured" class="captured-row"></div>
+              </div>
+            </div>
+            <div class="player-right">
+              <span id="top-turn-indicator" class="turn-pill hidden">Đang đi</span>
+              <span id="top-clock" class="clock-box hidden">--:--</span>
+            </div>
+          </div>
+
+          <!-- Interactive Chessboard -->
+          <div id="board-frame" class="board-frame theme-wood">
+            <div id="chessboard" class="chessboard" role="grid" aria-label="Bàn cờ 8x8"></div>
+            <svg id="board-arrow-layer" class="board-arrow-layer" viewBox="0 0 800 800" aria-hidden="true"></svg>
+
+            <!-- Pawn Promotion Modal -->
+            <div id="promotion-modal" class="board-overlay hidden" role="dialog" aria-modal="true" aria-label="Chọn quân phong cấp">
+              <div class="promotion-card">
+                <div class="promotion-title">Chọn quân phong cấp</div>
+                <div id="promotion-choices" class="promotion-choices"></div>
+              </div>
+            </div>
+
+            <!-- Game Result Overlay -->
+            <div id="result-banner" class="result-banner hidden">
+              <div class="result-card">
+                <div id="result-score" class="result-score">1 - 0</div>
+                <div id="result-text" class="result-text">Quân Trắng thắng</div>
+                <div class="result-actions">
+                  <button id="btn-banner-new" class="btn btn-primary" type="button">Ván mới</button>
+                  <button id="btn-banner-close" class="btn btn-ghost" type="button">Xem bàn cờ</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Player Bar -->
+          <div id="player-bottom" class="player-bar">
+            <div class="player-info">
+              <div id="bottom-avatar" class="player-avatar white-avatar">♔</div>
+              <div class="player-meta">
+                <div class="player-name-row">
+                  <span id="bottom-name" class="player-name">Bạn</span>
+                  <span id="bottom-tag" class="player-tag">Trắng</span>
+                </div>
+                <div id="bottom-captured" class="captured-row"></div>
+              </div>
+            </div>
+            <div class="player-right">
+              <span id="bottom-turn-indicator" class="turn-pill">Lượt của bạn</span>
+              <span id="bottom-clock" class="clock-box hidden">--:--</span>
+            </div>
+          </div>
+
+          <!-- Board Utility Controls -->
+          <div class="board-toolbar">
+            <div class="nav-group" role="group" aria-label="Điều hướng lịch sử nước đi">
+              <button id="btn-nav-start" class="tool-btn" type="button" title="Về đầu ván">|&lt;</button>
+              <button id="btn-nav-prev" class="tool-btn" type="button" title="Nước trước">&lt;</button>
+              <button id="btn-nav-next" class="tool-btn" type="button" title="Nước sau">&gt;</button>
+              <button id="btn-nav-end" class="tool-btn" type="button" title="Về hiện tại">&gt;|</button>
+            </div>
+            <div class="action-group">
+              <button id="btn-flip-board" class="tool-btn" type="button" title="Đảo góc nhìn bàn cờ">⇅ Đảo bàn</button>
+              <button id="btn-toggle-arrow" class="tool-btn active" type="button" title="Hiện mũi tên nước tốt hơn cho nước vừa sai">➤ Nước tốt hơn</button>
+            </div>
+          </div>
+          <div id="review-notice" class="review-notice hidden">
+            <span>Đang xem lại nước #<strong id="review-ply">0</strong></span>
+            <button id="btn-back-live" class="btn-link" type="button">Quay về hiện tại</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Sidebar Column -->
+    <aside class="side-column">
+      <!-- Mobile Tab Switcher -->
+      <div class="mobile-tabs">
+        <button class="mobile-tab active" data-tab="panel-analysis" type="button">Phân tích &amp; Nước đi</button>
+        <button class="mobile-tab" data-tab="panel-controls" type="button">Phòng &amp; Cài đặt</button>
+      </div>
+
+      <!-- Analysis & Move List -->
+      <div id="panel-analysis" class="side-group active">
+        <section class="panel-card">
+          <div class="panel-header">
+            <h2>Phân tích Stockfish</h2>
+            <span id="engine-status" class="status-pill status-loading">Đang tải Stockfish...</span>
+          </div>
+
+          <div id="analysis-box" class="analysis-box">
+            <div class="analysis-top">
+              <span id="analysis-move-san" class="analysis-san">Thế cờ ban đầu</span>
+              <span id="analysis-badge" class="move-badge badge-neutral">Sẵn sàng</span>
+            </div>
+            <p id="analysis-explanation" class="analysis-explanation">
+              Đi nước đầu tiên để Stockfish đánh giá chất lượng nước đi và đề xuất phương án tối ưu.
+            </p>
+            <div class="analysis-footer">
+              <span>Nước tốt nhất: <strong id="analysis-best-move">—</strong></span>
+              <span>Điểm thế cờ: <strong id="analysis-eval-text">0.00</strong></span>
+            </div>
+          </div>
+
+          <div class="accuracy-summary" aria-label="Thống kê phân loại nước đi">
+            <div class="summary-row">
+              <span class="summary-side">Trắng:</span>
+              <span class="sum-chip chip-good" title="Tốt">✓ <b id="sum-w-good">0</b></span>
+              <span class="sum-chip chip-inaccuracy" title="Chưa chính xác">?! <b id="sum-w-inaccuracy">0</b></span>
+              <span class="sum-chip chip-mistake" title="Sai lầm">? <b id="sum-w-mistake">0</b></span>
+              <span class="sum-chip chip-blunder" title="Blunder">?? <b id="sum-w-blunder">0</b></span>
+            </div>
+            <div class="summary-row">
+              <span class="summary-side">Đen:</span>
+              <span class="sum-chip chip-good" title="Tốt">✓ <b id="sum-b-good">0</b></span>
+              <span class="sum-chip chip-inaccuracy" title="Chưa chính xác">?! <b id="sum-b-inaccuracy">0</b></span>
+              <span class="sum-chip chip-mistake" title="Sai lầm">? <b id="sum-b-mistake">0</b></span>
+              <span class="sum-chip chip-blunder" title="Blunder">?? <b id="sum-b-blunder">0</b></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-card moves-card">
+          <div class="panel-header">
+            <h2>Danh sách nước đi</h2>
+            <span id="move-count-label" class="muted-text">0 nước</span>
+          </div>
+          <div id="move-list" class="move-list" role="region" aria-label="Danh sách nước đi">
+            <div class="empty-moves">Chưa có nước đi nào.</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Game Controls (AI / Online) -->
+      <div id="panel-controls" class="side-group">
+        <!-- VS AI Panel -->
+        <section id="ai-panel" class="panel-card">
+          <div class="panel-header">
+            <h2>Đấu với Stockfish</h2>
+            <span class="muted-text">Ngoại tuyến</span>
+          </div>
+
+          <div class="form-grid">
+            <label class="field">
+              <span>Độ khó máy</span>
+              <select id="ai-difficulty">
+                <option value="beginner">Mới chơi (~800)</option>
+                <option value="easy">Dễ (~1200)</option>
+                <option value="medium" selected>Trung bình (~1600)</option>
+                <option value="hard">Khá mạnh (~2000)</option>
+                <option value="master">Tối đa (Stockfish 19)</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Quân của bạn</span>
+              <select id="ai-color">
+                <option value="w" selected>Quân Trắng (đi trước)</option>
+                <option value="b">Quân Đen (đi sau)</option>
+                <option value="random">Ngẫu nhiên</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="btn-row">
+            <button id="btn-ai-new" class="btn btn-primary" type="button">Ván mới</button>
+            <button id="btn-ai-undo" class="btn btn-secondary" type="button">Đi lại</button>
+            <button id="btn-ai-resign" class="btn btn-danger-ghost" type="button">Đầu hàng</button>
+          </div>
+        </section>
+
+        <!-- Online Multiplayer Panel -->
+        <section id="online-panel" class="panel-card hidden">
+          <div class="panel-header">
+            <h2>Đấu Online</h2>
+            <span id="ws-status" class="status-pill status-loading">Đang kết nối...</span>
+          </div>
+
+          <!-- Lobby View -->
+          <div id="online-lobby">
+            <div class="sub-section">
+              <h3>Tạo phòng mới</h3>
+              <div class="form-grid">
+                <label class="field">
+                  <span>Màu quân</span>
+                  <select id="online-color">
+                    <option value="random" selected>Ngẫu nhiên</option>
+                    <option value="w">Quân Trắng</option>
+                    <option value="b">Quân Đen</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Thời gian</span>
+                  <select id="online-time">
+                    <option value="0-0" selected>Không giới hạn</option>
+                    <option value="3-2">3 phút + 2s</option>
+                    <option value="5-3">5 phút + 3s</option>
+                    <option value="10-0">10 phút</option>
+                    <option value="15-5">15 phút + 5s</option>
+                  </select>
+                </label>
+              </div>
+              <label class="checkbox-row">
+                <input id="online-public" type="checkbox" checked />
+                <span>Hiển thị phòng trong danh sách công khai</span>
+              </label>
+              <button id="btn-create-room" class="btn btn-primary full-width" type="button">Tạo phòng chơi</button>
+            </div>
+
+            <div class="sub-section">
+              <h3>Vào phòng bằng mã</h3>
+              <div class="join-row">
+                <input id="input-room-code" type="text" maxlength="6" placeholder="Nhập mã phòng (VD: VN4829)" />
+                <button id="btn-join-code" class="btn btn-secondary" type="button">Vào</button>
+              </div>
+            </div>
+
+            <div class="sub-section">
+              <div class="sub-header">
+                <h3>Phòng đang chờ</h3>
+                <button id="btn-refresh-rooms" class="btn-link" type="button">Làm mới</button>
+              </div>
+              <div id="public-rooms-list" class="rooms-list">
+                <div class="muted-text">Chưa có phòng nào đang chờ.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Room View -->
+          <div id="online-room" class="hidden">
+            <div class="room-code-box">
+              <div>
+                <div class="muted-text">Mã phòng</div>
+                <strong id="room-code-display" class="room-code-text">------</strong>
+              </div>
+              <button id="btn-copy-code" class="btn btn-secondary btn-sm" type="button">Sao chép</button>
+            </div>
+
+            <div id="room-status-banner" class="room-status-banner">Đang chờ đối thủ tham gia...</div>
+
+            <div id="draw-offer-box" class="draw-offer-box hidden">
+              <span>Đối thủ đề nghị hòa cờ.</span>
+              <div class="draw-actions">
+                <button id="btn-accept-draw" class="btn btn-primary btn-sm" type="button">Đồng ý</button>
+                <button id="btn-decline-draw" class="btn btn-ghost btn-sm" type="button">Từ chối</button>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button id="btn-online-draw" class="btn btn-secondary" type="button">Cầu hòa</button>
+              <button id="btn-online-resign" class="btn btn-danger-ghost" type="button">Đầu hàng</button>
+              <button id="btn-online-rematch" class="btn btn-primary hidden" type="button">Tái đấu</button>
+              <button id="btn-leave-room" class="btn btn-ghost" type="button">Rời phòng</button>
+            </div>
+
+            <div class="chat-box">
+              <div id="chat-messages" class="chat-messages"></div>
+              <form id="chat-form" class="chat-form">
+                <input id="chat-input" type="text" maxlength="200" placeholder="Nhắn tin với đối thủ..." />
+                <button class="btn btn-secondary btn-sm" type="submit">Gửi</button>
+              </form>
+            </div>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Guest Name Modal -->
+  <div id="guest-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guest-modal-title">
+    <div class="modal-card">
+      <h2 id="guest-modal-title">Chào mừng đến với lechess</h2>
+      <p class="muted-text">Nhập tên khách để hiển thị khi chơi với Stockfish hoặc đấu online cùng bạn bè.</p>
+      <form id="guest-form" class="guest-form">
+        <input id="guest-name-input" type="text" maxlength="24" placeholder="Ví dụ: Kỳ Thủ 01" required />
+        <div class="modal-actions">
+          <button id="btn-random-guest" class="btn btn-ghost" type="button">Tên ngẫu nhiên</button>
+          <button class="btn btn-primary" type="submit">Vào chơi ngay</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
